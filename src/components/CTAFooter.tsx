@@ -1,0 +1,234 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useTheme } from '../hooks/useTheme';
+
+export default function CTAFooter() {
+  const currentYear = new Date().getFullYear();
+  const { theme } = useTheme();
+
+  return (
+    <section className="relative w-full overflow-hidden bg-[var(--background)] flex flex-col items-center pb-8 transition-colors duration-300">
+
+      {/* PLANETARY BACKGROUND */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[250vw] md:w-[150vw] min-w-[1200px] pointer-events-none z-0">
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <svg viewBox="0 0 1600 2000" className="w-full h-auto">
+            <defs>
+              <linearGradient id="planet-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.15" />
+                <stop offset="15%" style={{ stopColor: 'var(--background)' }} stopOpacity="0.8" />
+                <stop offset="30%" style={{ stopColor: 'var(--background)' }} stopOpacity="1" />
+                <stop offset="100%" style={{ stopColor: 'var(--background)' }} stopOpacity="1" />
+              </linearGradient>
+
+              <linearGradient id="atmosphere-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="transparent" />
+                <stop offset="25%" stopColor="#3B82F6" stopOpacity="0.5" />
+                <stop offset="50%" stopColor="#60A5FA" stopOpacity="0.9" />
+                <stop offset="75%" stopColor="#3B82F6" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="transparent" />
+              </linearGradient>
+
+              <linearGradient id="core-highlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="transparent" />
+                <stop offset="40%" stopColor="rgba(255,255,255,0.4)" />
+                <stop offset="50%" stopColor="#ffffff" stopOpacity="1" />
+                <stop offset="60%" stopColor="rgba(255,255,255,0.4)" />
+                <stop offset="100%" stopColor="transparent" />
+              </linearGradient>
+            </defs>
+
+            <path
+              d="M -400,2000 L -400,400 Q 800,-200 2000,400 L 2000,2000 Z"
+              fill="url(#planet-fill)"
+            />
+
+            <path
+              d="M -400,400 Q 800,-200 2000,400"
+              fill="none"
+              stroke="url(#atmosphere-glow)"
+              strokeWidth="24"
+              className="blur-[12px]"
+            />
+
+            <path
+              d="M -400,400 Q 800,-200 2000,400"
+              fill="none"
+              stroke="url(#atmosphere-glow)"
+              strokeWidth="6"
+              className="blur-[2px]"
+            />
+
+            <path
+              d="M -400,400 Q 800,-200 2000,400"
+              fill="none"
+              stroke="url(#core-highlight)"
+              strokeWidth="2"
+            />
+          </svg>
+        </motion.div>
+      </div>
+
+      {/* FOREGROUND CONTENT */}
+      <div className="relative z-10 w-full px-4 md:px-8 lg:px-12 flex flex-col items-center pt-32 md:pt-48">
+
+        <div className="w-full max-w-4xl mx-auto text-center flex flex-col items-center mb-24 md:mb-32">
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-10 text-[var(--text-main)] tracking-tight leading-[1.1] drop-shadow-xl"
+          >
+            You found the bottom.<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] to-indigo-500">
+              Now find your crew.
+            </span>
+          </motion.h2>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            {/* JOIN WAITLIST BUTTON */}
+            <Link
+              to="/join"
+              aria-label="Join the zQuab waitlist"
+              className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-3xl font-bold text-white bg-[#F46B2C] text-lg md:text-xl transition-all duration-200 active:scale-95 shadow-[8px_8px_16px_rgba(0,0,0,0.35),-4px_-4px_12px_rgba(255,255,255,0.05),inset_4px_4px_8px_rgba(255,255,255,0.25),inset_-4px_-4px_8px_rgba(0,0,0,0.25)] hover:bg-[#e85d20] hover:shadow-[6px_6px_12px_rgba(0,0,0,0.35),-3px_-3px_10px_rgba(255,255,255,0.05),inset_3px_3px_6px_rgba(255,255,255,0.25),inset_-3px_-3px_6px_rgba(0,0,0,0.25)]"
+            >
+              Join Waitlist
+              <ArrowRight className="w-6 h-6 group-hover:translate-x-1.5 transition-transform" />
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* FOOTER SECTION */}
+        <div className="relative w-full overflow-hidden rounded-[2rem] md:rounded-[2.5rem] bg-[var(--card)] border border-[var(--border-color)] shadow-xl shadow-black/5 dark:shadow-black/20 pt-10 lg:pt-12 px-8 sm:px-10 lg:px-14 flex flex-col backdrop-blur-xl mx-auto">
+
+          <div className="relative z-10 flex flex-col lg:flex-row justify-between items-center lg:items-start gap-8 lg:gap-10 mb-6 lg:mb-5">
+
+            {/* BRAND AND SOCIAL LINKS */}
+            <div className="flex flex-col items-center lg:items-start text-center lg:text-left">
+
+              <Link to="/" aria-label="Home" className="flex items-center gap-3 mb-4 group">
+                <img
+                  src="/logo1.webp"
+                  width="84"
+                  height="84"
+                  alt="zQuab Logo"
+                  className="h-16 lg:h-[4.5rem] w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                />
+
+                <span className="font-bold text-3xl lg:text-[2.15rem] tracking-tight text-[var(--text-main)]">
+                  zQuab
+                </span>
+              </Link>
+
+              <p className="text-[var(--text-muted)] text-sm max-w-xs mb-5 leading-relaxed">
+                Connect with people worldwide. Discover new conversations,
+                communities and experiences. Be part of what's next.
+              </p>
+
+              {/* SOCIAL LINKS */}
+              <div className="flex items-center gap-3 mb-5">
+
+                <a
+                  href="https://www.instagram.com/zquab.app?igsh=a3BrNnFyZHJ5Yjkx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full hover:border-[#E1306C]/30 hover:bg-[#E1306C]/10 transition-all active:scale-95 flex items-center justify-center"
+                  aria-label="Instagram"
+                >
+                  <img
+                    src="/insta.svg"
+                    alt="Instagram"
+                    className="w-6 h-6 object-contain opacity-80 hover:opacity-100 transition-opacity"
+                  />
+                </a>
+
+                <a
+                  href="https://x.com/zquabapp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full hover:border-gray-500/30 hover:bg-[var(--text-main)]/5 transition-all active:scale-95 flex items-center justify-center"
+                  aria-label="X (formerly Twitter)"
+                >
+                  <img
+                    src={theme === 'dark' ? '/x-w.svg' : '/x.svg'}
+                    alt="X"
+                    className="w-6 h-6 object-contain opacity-80 hover:opacity-100 transition-opacity"
+                  />
+                </a>
+
+                <a
+                  href="https://www.reddit.com/r/zQuabChat/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 bg-[var(--background)] border border-[var(--border-color)] rounded-full hover:border-[#FF4500]/30 hover:bg-[#FF4500]/10 transition-all active:scale-95 flex items-center justify-center"
+                  aria-label="Reddit"
+                >
+                  <img
+                    src="/red.svg"
+                    alt="Reddit"
+                    className="w-6 h-6 object-contain opacity-80 hover:opacity-100 transition-opacity"
+                  />
+                </a>
+
+              </div>
+
+              <p className="text-[11px] lg:text-xs text-[var(--text-muted)]/60 font-bold uppercase tracking-widest">
+                &copy; {currentYear} zQuab. All rights reserved.
+              </p>
+            </div>
+
+            {/* FOOTER NAVIGATION */}
+            <div className="flex flex-wrap justify-center lg:justify-end gap-x-7 gap-y-3 text-xs lg:text-sm font-bold tracking-wide uppercase text-[var(--text-muted)]">
+              <Link to="/about" aria-label="About" className="hover:text-[#F46B2C] transition-colors">
+                About
+              </Link>
+
+              <Link to="/creators" aria-label="Creators" className="hover:text-[#F46B2C] transition-colors">
+                Creators
+              </Link>
+
+              <Link to="/join" aria-label="Join Waitlist" className="hover:text-[#F46B2C] transition-colors">
+                Join Waitlist
+              </Link>
+
+              <Link to="/safety" aria-label="User Safety" className="hover:text-[#F46B2C] transition-colors">
+                Safety
+              </Link>
+
+              <Link to="/privacy" aria-label="Privacy Policy" className="hover:text-[#F46B2C] transition-colors">
+                Privacy
+              </Link>
+
+              <Link to="/terms" aria-label="Terms of Use" className="hover:text-[#F46B2C] transition-colors">
+                Terms
+              </Link>
+
+              <Link to="/contact" aria-label="Contact Section" className="hover:text-[#F46B2C] transition-colors">
+                Contact
+              </Link>
+            </div>
+
+          </div>
+
+          {/* LARGE BRAND WORDMARK */}
+          <div className="h-28 sm:h-32 lg:h-36 w-full flex justify-center items-end overflow-hidden pointer-events-none select-none">
+  <span className="whitespace-nowrap translate-y-[20%] text-[clamp(4.5rem,22vw,15rem)] font-black leading-[0.72] tracking-tighter text-[var(--text-main)] opacity-[0.055] dark:opacity-[0.045]">
+    zQuab
+  </span>
+</div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
