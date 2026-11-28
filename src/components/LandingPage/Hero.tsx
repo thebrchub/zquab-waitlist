@@ -40,7 +40,7 @@ export default function Hero() {
       */}
       <div className="absolute left-1/2 -translate-x-1/2 bottom-10 sm:bottom-[24%] z-30 transition-all">
         <Link
-          to="/auth"
+          to="/login"
           className="inline-flex items-center gap-2 px-8 py-4 rounded-3xl font-bold text-white bg-[#4F46E5] transition-transform active:scale-95 shadow-[8px_8px_16px_rgba(0,0,0,0.5),-4px_-4px_12px_rgba(255,255,255,0.05),inset_4px_4px_8px_rgba(255,255,255,0.3),inset_-4px_-4px_8px_rgba(0,0,0,0.4)] hover:shadow-[6px_6px_12px_rgba(0,0,0,0.5),-3px_-3px_10px_rgba(255,255,255,0.05),inset_3px_3px_6px_rgba(255,255,255,0.3),inset_-3px_-3px_6px_rgba(0,0,0,0.4)]"
         >
           Join Waitlist <span aria-hidden className="text-lg leading-none">→</span>
