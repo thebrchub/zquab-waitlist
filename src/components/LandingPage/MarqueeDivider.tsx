@@ -5,7 +5,8 @@ export default function MarqueeDivider() {
       {/* 1:1 calls will be enabled in the next release.
       <span>Talk 1:1</span> <span className="text-indigo-300">✦</span> */}
       <span>Meet Strangers</span> <span className="text-indigo-300">✦</span> 
-      <span>Support Creators</span> <span className="text-indigo-300">✦</span>
+      <span>Support Creators</span> <span className="text-orange-300">✦</span>
+      <span className="text-orange-300">Coming Soon</span> <span className="text-orange-300">✦</span>
     </div>
   );
 

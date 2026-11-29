@@ -15,6 +15,9 @@ import About from './pages/About';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
+import DevMenu from './components/dev/DevMenu';
+import Contact from './pages/Contact';
+import Safety from './pages/Safety';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -45,6 +48,8 @@ function AppLayout() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/safety" element={<Safety />} />
+<Route path="/contact" element={<Contact />} />
         </Routes>
       </div>
 
@@ -60,6 +65,7 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <AppLayout />
+        <DevMenu />
       </BrowserRouter>
     </AuthProvider>
   );

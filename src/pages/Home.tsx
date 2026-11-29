@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import Hero from '../components/LandingPage/Hero.tsx';
 import MarqueeDivider from '../components/LandingPage/MarqueeDivider.tsx';
 import EcosystemShowcase from '../components/LandingPage/EcosystemShowcase.tsx';
+import PrelaunchFAQ from '../components/PrelaunchFAQ.tsx';
 
 import SEO from '../components/ui/SEO.tsx';
 
@@ -35,18 +36,19 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col w-full bg-[#050608] text-white selection:bg-indigo-500/30">
+    <div className="flex w-full flex-col bg-[var(--background)] text-white selection:bg-[#2878F0]/30">
       <SEO
-        title="zQuab | Watch, Connect & Meet Strangers"
-        description="Join live creator rooms or meet someone new instantly. Your social ecosystem."
+        title="zQuab — Early Access Waitlist | Live Rooms, Creators & Spontaneous Chat"
+        description="Reserve your @username and join the pre-launch waitlist for zQuab—built for live presence rooms, creator stages, inner circles, and spontaneous 1-on-1 conversations."
         path="/"
       />
 
       <div className="pt-24 sm:pt-28 lg:pt-32">
-  <Hero />
-</div>
+        <Hero />
+      </div>
       <MarqueeDivider />
       <EcosystemShowcase />
+      <PrelaunchFAQ />
     </div>
   );
 }

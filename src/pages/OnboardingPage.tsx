@@ -11,7 +11,6 @@ import {
   RefreshCw,
   X,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usersApi } from '../api/users';
@@ -27,10 +26,13 @@ import SEO from '../components/ui/SEO';
 const GENDER_OPTIONS = ['Prefer not to say', 'Male', 'Female', 'Other'];
 
 const clayCardShadow =
-  'shadow-[8px_8px_18px_rgba(0,0,0,0.42),-4px_-4px_12px_rgba(255,255,255,0.025),inset_1px_1px_2px_rgba(255,255,255,0.045)]';
+  'shadow-[10px_10px_22px_rgba(0,0,0,0.48),-4px_-4px_12px_rgba(255,255,255,0.03),inset_1px_1px_2px_rgba(255,255,255,0.06),inset_-2px_-2px_5px_rgba(0,0,0,0.35)]';
 
 const recessedInputBase =
-  'w-full rounded-2xl border bg-[#090a0c] text-sm text-white outline-none shadow-[inset_4px_4px_9px_rgba(0,0,0,0.5),inset_-2px_-2px_6px_rgba(255,255,255,0.025)] placeholder:text-white/25 transition-all duration-200';
+  'w-full rounded-2xl border bg-[#0c0d10] text-sm text-white outline-none shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] placeholder:text-white/25 transition-all duration-200';
+
+const clayOrangeBtn =
+  'bg-[#F46B2C] text-white border border-[#ff9a6d]/30 shadow-[6px_7px_13px_rgba(0,0,0,0.38),-2px_-2px_7px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(255,255,255,0.24),inset_-2px_-2px_4px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] active:translate-y-0 active:scale-[0.99]';
 
 export default function OnboardingPage() {
   const { user, isLoading: isAuthLoading, refreshSession } = useAuth();
@@ -68,11 +70,11 @@ export default function OnboardingPage() {
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Guard unauthenticated visitors or users who already completed onboarding
+  // Guard unauthenticated visitors (preserving ?next=) or users who already completed onboarding
   useEffect(() => {
     if (isAuthLoading || isPolling) return;
     if (!user) {
-      navigate(`/login?next=${encodeURIComponent('/onboarding')}`, {
+      navigate(`/login?next=${encodeURIComponent(nextPath)}`, {
         replace: true,
       });
     } else if (user.username) {
@@ -174,6 +176,14 @@ export default function OnboardingPage() {
       return;
     }
 
+    if (age.trim()) {
+      const parsedAge = Number(age);
+      if (Number.isNaN(parsedAge) || parsedAge < 18) {
+        setSubmitError('You must be at least 18 years old to join zQuab.');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -255,7 +265,7 @@ export default function OnboardingPage() {
       ? 'border-red-500/60 focus:border-red-500'
       : usernameStatus === 'available'
         ? 'border-emerald-500/60 focus:border-emerald-500'
-        : 'border-white/[0.07] focus:border-[#2878F0]/60 focus:shadow-[inset_3px_3px_7px_rgba(0,0,0,0.45),0_0_0_3px_rgba(40,120,240,0.1)]';
+        : 'border-white/[0.08] focus:border-[#2878F0]/60 focus:shadow-[inset_3px_3px_7px_rgba(0,0,0,0.45),0_0_0_3px_rgba(40,120,240,0.1)]';
 
   return (
     <>
@@ -265,15 +275,16 @@ export default function OnboardingPage() {
         path="/onboarding"
       />
 
+      {/* Solid claymorphic loading overlay (no glassmorphism) */}
       <AnimatePresence>
         {isSubmitting && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#090a0c]/85 px-4 text-center backdrop-blur-md"
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#090a0c] px-4 text-center"
           >
-            <div className="relative mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#2878F0]/30 bg-[#151619] shadow-[8px_8px_18px_rgba(0,0,0,0.5),inset_1px_1px_2px_rgba(255,255,255,0.06)]">
+            <div className="relative mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[#2878F0]/35 bg-[#151619] shadow-[8px_8px_18px_rgba(0,0,0,0.5),inset_1px_1px_2px_rgba(255,255,255,0.06)]">
               <Loader2 className="relative z-10 h-9 w-9 animate-spin text-[#70A9FF]" />
             </div>
             <motion.h2
@@ -315,9 +326,9 @@ export default function OnboardingPage() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#2878F0]/25 bg-[#2878F0]/[0.09] px-4 py-1.5 shadow-[inset_1px_1px_3px_rgba(255,255,255,0.05)]"
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#2878F0]/30 bg-[#131d2e] px-4 py-1.5 shadow-[4px_4px_10px_rgba(0,0,0,0.35),inset_1px_1px_2px_rgba(255,255,255,0.07)]"
             >
-              <Sparkles size={13} className="text-[#70A9FF]" />
+             
               <span className="text-[11px] font-semibold tracking-[0.14em] text-[#91BBFF]">
                 STEP 1 OF 2 · IDENTITY SETUP
               </span>
@@ -349,7 +360,7 @@ export default function OnboardingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16 }}
             onSubmit={handleSubmit}
-            className={`relative overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#151619] p-6 sm:p-8 ${clayCardShadow} space-y-6`}
+            className={`relative min-w-0 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#151619] p-6 sm:p-8 ${clayCardShadow} space-y-6`}
           >
             <div className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(to_right,transparent,rgba(40,120,240,0.7)_35%,rgba(244,107,44,0.7)_65%,transparent)]" />
 
@@ -361,7 +372,7 @@ export default function OnboardingPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="flex items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 p-4">
+                  <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-[#2a1518] p-4">
                     <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-400" />
                     <p className="text-sm font-medium leading-snug text-red-300">
                       {submitError}
@@ -373,7 +384,7 @@ export default function OnboardingPage() {
 
             {/* AVATAR PICKER */}
             <div className="flex flex-col items-center justify-center pt-1">
-              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-white/[0.09] bg-[#090a0c] shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55)] transition-all duration-300 sm:h-28 sm:w-28">
+              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-white/[0.09] bg-[#0c0d10] shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55)] transition-all duration-300 sm:h-28 sm:w-28">
                 {avatarPreview ? (
                   <img
                     src={avatarPreview}
@@ -399,7 +410,7 @@ export default function OnboardingPage() {
                       setAvatarVariant(0);
                     }}
                     disabled={!username || usernameStatus === 'taken'}
-                    className="rounded-full border border-[#2878F0]/30 bg-[#2878F0]/15 px-4 py-2 text-xs font-semibold text-[#91BBFF] transition hover:bg-[#2878F0] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-full border border-[#2878F0]/35 bg-[#182842] px-4 py-2 text-xs font-semibold text-[#9ec5ff] shadow-[4px_4px_10px_rgba(0,0,0,0.35),inset_1px_1px_2px_rgba(255,255,255,0.1)] transition hover:bg-[#2878F0] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Generate zAvatar
                   </button>
@@ -478,16 +489,16 @@ export default function OnboardingPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="ml-1 block text-[13px] font-medium text-white/75">
-                  Age <span className="text-white/30">(Optional)</span>
+                  Age <span className="text-white/30">(18+ · Optional)</span>
                 </label>
                 <input
                   type="number"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   placeholder="e.g. 21"
-                  min="13"
+                  min="18"
                   max="120"
-                  className={`${recessedInputBase} border-white/[0.07] px-4 py-3.5 focus:border-[#2878F0]/60`}
+                  className={`${recessedInputBase} border-white/[0.08] px-4 py-3.5 focus:border-[#2878F0]/60`}
                 />
               </div>
 
@@ -500,10 +511,10 @@ export default function OnboardingPage() {
                     aria-label="Dropdown"
                     type="button"
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className={`flex w-full items-center justify-between rounded-2xl border bg-[#090a0c] px-4 py-3.5 text-left text-sm text-white shadow-[inset_4px_4px_9px_rgba(0,0,0,0.5),inset_-2px_-2px_6px_rgba(255,255,255,0.025)] transition-all focus:outline-none ${
+                    className={`flex w-full items-center justify-between rounded-2xl border bg-[#0c0d10] px-4 py-3.5 text-left text-sm text-white shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] transition-all focus:outline-none ${
                       isDropdownOpen
                         ? 'border-[#2878F0]/60'
-                        : 'border-white/[0.07] hover:border-white/15'
+                        : 'border-white/[0.08] hover:border-white/15'
                     }`}
                   >
                     <span>{gender}</span>
@@ -532,7 +543,7 @@ export default function OnboardingPage() {
                               setGender(option);
                               setIsDropdownOpen(false);
                             }}
-                            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-white/80 transition hover:bg-white/[0.05] hover:text-white"
+                            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-white/85 transition hover:bg-[#23262d] hover:text-white"
                           >
                             {option}
                             {gender === option && (
@@ -559,7 +570,7 @@ export default function OnboardingPage() {
               </label>
 
               {isCountryLocked ? (
-                <div className="flex w-full cursor-not-allowed items-center justify-between rounded-2xl border border-white/[0.06] bg-[#090a0c]/80 px-4 py-3.5 text-sm opacity-75">
+                <div className="flex w-full cursor-not-allowed items-center justify-between rounded-2xl border border-white/[0.06] bg-[#0c0d10] px-4 py-3.5 text-sm opacity-80 shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55)]">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-[#70A9FF]" />
                     <span className="font-medium text-white">{country}</span>
@@ -570,7 +581,7 @@ export default function OnboardingPage() {
                 <select
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className={`${recessedInputBase} cursor-pointer appearance-none border-white/[0.07] px-4 py-3.5 focus:border-[#2878F0]/60`}
+                  className={`${recessedInputBase} cursor-pointer appearance-none border-white/[0.08] px-4 py-3.5 focus:border-[#2878F0]/60`}
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
                     backgroundPosition: 'right 1rem center',
@@ -603,7 +614,7 @@ export default function OnboardingPage() {
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="A short intro about yourself..."
                 rows={3}
-                className={`${recessedInputBase} resize-none border-white/[0.07] px-4 py-3.5 focus:border-[#2878F0]/60`}
+                className={`${recessedInputBase} resize-none border-white/[0.08] px-4 py-3.5 focus:border-[#2878F0]/60`}
                 maxLength={160}
               />
             </div>
@@ -618,9 +629,9 @@ export default function OnboardingPage() {
                 usernameStatus === 'checking' ||
                 usernameStatus === 'taken'
               }
-              className="group mt-2 flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#ff9a6d]/30 bg-[#F46B2C] px-5 py-4 text-sm font-semibold text-white shadow-[6px_7px_13px_rgba(0,0,0,0.35),-2px_-2px_7px_rgba(255,255,255,0.035),inset_2px_2px_4px_rgba(255,255,255,0.22),inset_-2px_-2px_4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] hover:shadow-[8px_9px_16px_rgba(0,0,0,0.35),inset_2px_2px_4px_rgba(255,255,255,0.25)] active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+              className={`group mt-2 flex w-full items-center justify-center gap-2.5 rounded-2xl px-5 py-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0 ${clayOrangeBtn}`}
             >
-              Continue to waitlist
+              <span>Continue to waitlist</span>
               <ArrowRight
                 size={17}
                 className="transition-transform duration-200 group-hover:translate-x-1"

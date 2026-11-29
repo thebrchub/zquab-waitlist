@@ -22,6 +22,24 @@ import SEO from '../components/ui/SEO';
 const BLUE = '#2878F0';
 const ORANGE = '#F46B2C';
 
+const EARLY_MEMBER_AVATARS = [
+  {
+    src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
+    fallback: 'AR',
+    bg: 'bg-[#182842] text-[#9ec5ff]',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+    fallback: 'MK',
+    bg: 'bg-[#2d1912] text-[#ff9b6d]',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80',
+    fallback: 'SL',
+    bg: 'bg-[#1c1e24] text-white/80',
+  },
+];
+
 const benefits = [
   {
     icon: AtSign,
@@ -49,8 +67,20 @@ const benefits = [
   },
 ];
 
-const clayShadow =
-  'shadow-[8px_8px_18px_rgba(0,0,0,0.42),-4px_-4px_12px_rgba(255,255,255,0.025),inset_1px_1px_2px_rgba(255,255,255,0.045)]';
+const clayCardShadow =
+  'shadow-[10px_10px_22px_rgba(0,0,0,0.48),-4px_-4px_12px_rgba(255,255,255,0.03),inset_1px_1px_2px_rgba(255,255,255,0.06),inset_-2px_-2px_5px_rgba(0,0,0,0.35)]';
+
+const clayInsetBox =
+  'shadow-[inset_4px_4px_9px_rgba(0,0,0,0.55),inset_-2px_-2px_6px_rgba(255,255,255,0.03)]';
+
+const clayOrangeBtn =
+  'bg-[#F46B2C] text-white border border-[#ff9a6d]/30 shadow-[6px_7px_13px_rgba(0,0,0,0.38),-2px_-2px_7px_rgba(255,255,255,0.04),inset_2px_2px_4px_rgba(255,255,255,0.24),inset_-2px_-2px_4px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] active:translate-y-0 active:scale-[0.99]';
+
+const clayDarkBtn =
+  'bg-[#1c1e24] text-white/85 border border-white/[0.09] shadow-[5px_6px_12px_rgba(0,0,0,0.38),-2px_-2px_6px_rgba(255,255,255,0.03),inset_1px_1px_3px_rgba(255,255,255,0.08),inset_-2px_-2px_4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#23262d] hover:text-white active:translate-y-0 active:scale-[0.99]';
+
+const clayBlueBtn =
+  'bg-[#182842] text-[#9ec5ff] border border-[#2878F0]/35 shadow-[5px_6px_12px_rgba(0,0,0,0.38),-2px_-2px_6px_rgba(255,255,255,0.03),inset_1px_1px_3px_rgba(145,187,255,0.16),inset_-2px_-2px_4px_rgba(0,0,0,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1e3354] hover:text-white active:translate-y-0 active:scale-[0.99]';
 
 export default function UserWaitlist() {
   const { user, isLoading: isAuthLoading, refreshSession } = useAuth();
@@ -60,13 +90,12 @@ export default function UserWaitlist() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Syncs with whichever field your /users/me payload returns, plus immediate local state
   const isJoined = Boolean(
     joinedLocal ||
       (user &&
-        ((user as any).on_waitlist ||
-          (user as any).waitlist_joined ||
-          (user as any).user_waitlist_joined)),
+        (user.on_waitlist ||
+          user.waitlist_joined ||
+          (user as { user_waitlist_joined?: boolean }).user_waitlist_joined)),
   );
 
   const handleJoinWaitlist = async () => {
@@ -76,18 +105,18 @@ export default function UserWaitlist() {
     setError(null);
 
     try {
-      // TODO: Confirm final waitlist endpoint path with your backend
       await apiClient.post('/waitlist/join', { type: 'user' });
       setJoinedLocal(true);
       await refreshSession();
-    } catch (err: any) {
-      // If backend returns 409 Conflict (already on waitlist), treat as joined
-      if (err?.status === 409) {
+    } catch (err: unknown) {
+      const apiErr = err as { status?: number; message?: string };
+      if (apiErr?.status === 409) {
         setJoinedLocal(true);
         await refreshSession();
       } else {
         setError(
-          err?.message || 'Could not join the waitlist right now. Please try again.',
+          apiErr?.message ||
+            'Could not join the waitlist right now. Please try again.',
         );
       }
     } finally {
@@ -101,7 +130,7 @@ export default function UserWaitlist() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback ignored if clipboard permissions are restricted
+      // Clipboard restricted fallback
     }
   };
 
@@ -119,9 +148,9 @@ export default function UserWaitlist() {
     // 2. Logged out -> Prompt sign in
     if (!user) {
       return (
-        <div>
+        <div className="min-w-0">
           <div className="mb-7 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-[#70A9FF]">
                 STEP 1 · ACCOUNT REQUIRED
               </p>
@@ -129,43 +158,47 @@ export default function UserWaitlist() {
                 Sign in to reserve your spot.
               </h2>
               <p className="mt-2 text-sm leading-6 text-white/45">
-                Log in with Google, claim your permanent @username, and join the
-                waitlist in one click.
+                Sign in with Google, claim your permanent @username, and lock in
+                your early-access waitlist spot.
               </p>
             </div>
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#2878F0]/25 bg-[#2878F0]/[0.11] text-[#70A9FF] shadow-[4px_4px_9px_rgba(0,0,0,0.3),inset_1px_1px_3px_rgba(255,255,255,0.08)]">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#2878F0]/30 bg-[#17253d] text-[#70A9FF] ${clayDarkBtn}`}
+            >
               <Users size={22} strokeWidth={1.8} />
             </div>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-[#090a0c] p-4 shadow-[inset_3px_3px_7px_rgba(0,0,0,0.5)]">
+          <div
+            className={`space-y-3 rounded-2xl border border-white/[0.07] bg-[#0c0d10] p-4 ${clayInsetBox}`}
+          >
             <div className="flex items-center gap-3 text-xs text-white/60">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2878F0]/15 font-bold text-[#70A9FF]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2878F0]/20 font-bold text-[#70A9FF]">
                 1
               </span>
               <span>Sign in with your Google account</span>
             </div>
             <div className="flex items-center gap-3 text-xs text-white/60">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2878F0]/15 font-bold text-[#70A9FF]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2878F0]/20 font-bold text-[#70A9FF]">
                 2
               </span>
-              <span>Claim your @username during quick onboarding</span>
+              <span>Reserve your permanent @username during onboarding</span>
             </div>
             <div className="flex items-center gap-3 text-xs text-white/60">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F46B2C]/15 font-bold text-[#ff9b6d]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F46B2C]/20 font-bold text-[#ff9b6d]">
                 3
               </span>
-              <span>Click Join Waitlist to lock in early access</span>
+              <span>Confirm your spot on the early-access waitlist</span>
             </div>
           </div>
 
           <Link
             to="/login?next=/join"
-            className="group mt-6 flex w-full items-center justify-center gap-3 rounded-2xl border border-[#ff9a6d]/30 bg-[#F46B2C] px-5 py-4 text-sm font-semibold text-white shadow-[6px_7px_13px_rgba(0,0,0,0.35),-2px_-2px_7px_rgba(255,255,255,0.035),inset_2px_2px_4px_rgba(255,255,255,0.22),inset_-2px_-2px_4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] hover:shadow-[8px_9px_16px_rgba(0,0,0,0.35),inset_2px_2px_4px_rgba(255,255,255,0.25)] active:translate-y-0 active:scale-[0.99]"
+            className={`group mt-6 flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold ${clayOrangeBtn}`}
           >
             <LogIn size={17} />
-            Log in to continue
+            <span>Log in to continue</span>
             <ArrowRight
               size={17}
               className="transition-transform duration-200 group-hover:translate-x-1"
@@ -178,9 +211,9 @@ export default function UserWaitlist() {
     // 3. Logged in, but hasn't finished onboarding (!user.username)
     if (!user.username) {
       return (
-        <div>
+        <div className="min-w-0">
           <div className="mb-7 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-[#ff9b6d]">
                 STEP 2 · FINISH ONBOARDING
               </p>
@@ -188,21 +221,23 @@ export default function UserWaitlist() {
                 Claim your @username first.
               </h2>
               <p className="mt-2 text-sm leading-6 text-white/45">
-                You&apos;re signed in! Set up your zQuab handle first so we can
-                attach your waitlist spot to your profile.
+                You&apos;re signed in! Set up your permanent zQuab handle first so
+                we can attach your waitlist spot to your profile.
               </p>
             </div>
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#F46B2C]/25 bg-[#F46B2C]/[0.11] text-[#ff9b6d] shadow-[4px_4px_9px_rgba(0,0,0,0.3),inset_1px_1px_3px_rgba(255,255,255,0.08)]">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#F46B2C]/30 bg-[#2b1a14] text-[#ff9b6d] ${clayDarkBtn}`}
+            >
               <UserCheck size={22} strokeWidth={1.8} />
             </div>
           </div>
 
           <Link
             to="/onboarding?next=/join"
-            className="group mt-2 flex w-full items-center justify-center gap-3 rounded-2xl border border-[#ff9a6d]/30 bg-[#F46B2C] px-5 py-4 text-sm font-semibold text-white shadow-[6px_7px_13px_rgba(0,0,0,0.35),-2px_-2px_7px_rgba(255,255,255,0.035),inset_2px_2px_4px_rgba(255,255,255,0.22),inset_-2px_-2px_4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] hover:shadow-[8px_9px_16px_rgba(0,0,0,0.35),inset_2px_2px_4px_rgba(255,255,255,0.25)] active:translate-y-0 active:scale-[0.99]"
+            className={`group mt-2 flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold ${clayOrangeBtn}`}
           >
-            Complete onboarding
+            <span>Complete onboarding</span>
             <ArrowRight
               size={17}
               className="transition-transform duration-200 group-hover:translate-x-1"
@@ -212,39 +247,44 @@ export default function UserWaitlist() {
       );
     }
 
-    // 4. Logged in + onboarded + ALREADY JOINED
+    // 4. Logged in + onboarded + ALREADY JOINED (Returning user view)
     if (isJoined) {
       return (
-        <div>
-          <div className="mb-6 flex items-start justify-between gap-4">
-            <div>
+        <div className="min-w-0">
+          <div className="mb-6 flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold tracking-[0.16em] text-emerald-400">
                 CONFIRMED · ON THE LIST
               </p>
-              <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.85rem]">
-                You&apos;re in, @{user.username}.
+              <h2 className="mt-2.5 break-words text-2xl font-semibold tracking-[-0.035em] text-white sm:text-[1.85rem]">
+                You&apos;ve already joined, @{user.username}.
               </h2>
-              <p className="mt-2 text-sm leading-6 text-white/50">
+              <p className="mt-2 text-sm leading-6 text-white/55">
                 Your handle is locked in and you&apos;re on the early-access
-                waitlist. We&apos;ll notify you as soon as your wave opens.
+                waitlist. We&apos;ll email you when we go live — eager to have
+                you on zQuab!
               </p>
             </div>
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-400 shadow-[4px_4px_9px_rgba(0,0,0,0.3),inset_1px_1px_3px_rgba(255,255,255,0.08)]">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/30 bg-[#12261e] text-emerald-400 ${clayDarkBtn}`}
+            >
               <CheckCircle2 size={23} strokeWidth={1.9} />
             </div>
           </div>
 
           {/* Reserved Identity Pill */}
-          <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-[#090a0c] p-4 shadow-[inset_4px_4px_9px_rgba(0,0,0,0.5),inset_-2px_-2px_6px_rgba(255,255,255,0.025)]">
+          <div
+            className={`flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#0c0d10] p-4 ${clayInsetBox}`}
+          >
             {user.avatar_url ? (
               <img
                 src={user.avatar_url}
                 alt={user.username}
-                className="h-11 w-11 rounded-full border border-white/10 object-cover"
+                className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#2878F0]/30 bg-[#2878F0]/15 text-sm font-bold text-[#70A9FF]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#2878F0]/35 bg-[#17253d] text-sm font-bold text-[#70A9FF] shadow-[inset_1px_1px_2px_rgba(255,255,255,0.1)]">
                 {user.username.slice(0, 2).toUpperCase()}
               </div>
             )}
@@ -253,12 +293,12 @@ export default function UserWaitlist() {
               <p className="truncate text-sm font-semibold text-white">
                 @{user.username}
               </p>
-              <p className="truncate text-xs text-white/40">
+              <p className="truncate text-xs text-white/45">
                 {user.email || 'Verified zQuab member'}
               </p>
             </div>
 
-            <span className="shrink-0 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+            <span className="shrink-0 rounded-full border border-emerald-400/35 bg-[#12261e] px-3 py-1 text-[11px] font-semibold text-emerald-300 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.08),2px_2px_6px_rgba(0,0,0,0.35)]">
               Reserved
             </span>
           </div>
@@ -268,7 +308,7 @@ export default function UserWaitlist() {
             <button
               type="button"
               onClick={handleCopyInvite}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-[#090a0c] px-4 py-3.5 text-sm font-semibold text-white/80 shadow-[inset_3px_3px_7px_rgba(0,0,0,0.45),inset_-2px_-2px_5px_rgba(255,255,255,0.02)] transition hover:border-white/20 hover:text-white active:scale-[0.99]"
+              className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-semibold ${clayDarkBtn}`}
             >
               {copied ? (
                 <>
@@ -285,7 +325,7 @@ export default function UserWaitlist() {
 
             <Link
               to="/creators"
-              className="flex items-center justify-center gap-2 rounded-2xl border border-[#2878F0]/30 bg-[#2878F0]/15 px-5 py-3.5 text-sm font-semibold text-[#91BBFF] transition hover:bg-[#2878F0]/25 hover:text-white active:scale-[0.99]"
+              className={`flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold ${clayBlueBtn}`}
             >
               <span>Creator access</span>
               <ArrowRight size={15} />
@@ -297,9 +337,9 @@ export default function UserWaitlist() {
 
     // 5. Logged in + onboarded + NOT YET JOINED -> One-click Join
     return (
-      <div>
+      <div className="min-w-0">
         <div className="mb-7 flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.16em] text-[#70A9FF]">
               READY TO RESERVE
             </p>
@@ -307,26 +347,30 @@ export default function UserWaitlist() {
               Lock in your spot.
             </h2>
             <p className="mt-2 text-sm leading-6 text-white/45">
-              Your profile is set. One click adds your account to the early
-              access queue.
+              Your profile is set. Add your account to the early-access queue
+              and we&apos;ll email you when zQuab goes live.
             </p>
           </div>
 
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#2878F0]/25 bg-[#2878F0]/[0.11] text-[#70A9FF] shadow-[4px_4px_9px_rgba(0,0,0,0.3),inset_1px_1px_3px_rgba(255,255,255,0.08)]">
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#2878F0]/30 bg-[#17253d] text-[#70A9FF] ${clayDarkBtn}`}
+          >
             <Sparkles size={22} strokeWidth={1.8} />
           </div>
         </div>
 
         {/* Logged-in Identity Preview */}
-        <div className="flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-[#090a0c] p-4 shadow-[inset_4px_4px_9px_rgba(0,0,0,0.5),inset_-2px_-2px_6px_rgba(255,255,255,0.025)]">
+        <div
+          className={`flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#0c0d10] p-4 ${clayInsetBox}`}
+        >
           {user.avatar_url ? (
             <img
               src={user.avatar_url}
               alt={user.username}
-              className="h-11 w-11 rounded-full border border-white/10 object-cover"
+              className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover"
             />
           ) : (
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#2878F0]/30 bg-[#2878F0]/15 text-sm font-bold text-[#70A9FF]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#2878F0]/35 bg-[#17253d] text-sm font-bold text-[#70A9FF] shadow-[inset_1px_1px_2px_rgba(255,255,255,0.1)]">
               {user.username.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -335,7 +379,7 @@ export default function UserWaitlist() {
             <p className="truncate text-sm font-semibold text-white">
               @{user.username}
             </p>
-            <p className="truncate text-xs text-white/40">
+            <p className="truncate text-xs text-white/45">
               {user.email || 'Signed in & verified'}
             </p>
           </div>
@@ -345,7 +389,7 @@ export default function UserWaitlist() {
           type="button"
           onClick={handleJoinWaitlist}
           disabled={isJoining}
-          className="group mt-6 flex w-full items-center justify-center gap-3 rounded-2xl border border-[#ff9a6d]/30 bg-[#F46B2C] px-5 py-4 text-sm font-semibold text-white shadow-[6px_7px_13px_rgba(0,0,0,0.35),-2px_-2px_7px_rgba(255,255,255,0.035),inset_2px_2px_4px_rgba(255,255,255,0.22),inset_-2px_-2px_4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ff793f] hover:shadow-[8px_9px_16px_rgba(0,0,0,0.35),inset_2px_2px_4px_rgba(255,255,255,0.25)] active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+          className={`group mt-6 flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0 ${clayOrangeBtn}`}
         >
           {isJoining ? (
             <>
@@ -366,14 +410,14 @@ export default function UserWaitlist() {
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs leading-5 text-red-300"
+            className="mt-4 rounded-xl border border-red-500/25 bg-[#2a1518] p-3 text-xs leading-5 text-red-300"
           >
             {error}
           </p>
         )}
 
         <p className="mt-4 text-center text-xs leading-6 text-white/35">
-          No spam. Just one email when your early access wave unlocks.
+          No spam. Just an email when we go live and your wave unlocks.
         </p>
       </div>
     );
@@ -404,16 +448,14 @@ export default function UserWaitlist() {
         {/* HERO */}
         <section className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 xl:gap-24">
           {/* LEFT: INTRODUCTION */}
-          <div className="relative">
+          <div className="relative min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-[#2878F0]/25 bg-[#2878F0]/[0.09] px-4 py-2.5 shadow-[inset_1px_1px_3px_rgba(255,255,255,0.05),2px_3px_8px_rgba(0,0,0,0.25)]"
+              className={`mb-8 inline-flex items-center gap-2.5 rounded-full border border-[#2878F0]/25 bg-[#131d2e] px-4 py-2.5 ${clayDarkBtn}`}
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#2878F0]/30 bg-[#2878F0]/15 text-[#70A9FF]">
-                <Sparkles size={13} />
-              </span>
+              
 
               <span className="text-[11px] font-semibold tracking-[0.13em] text-[#91BBFF] sm:text-xs">
                 EARLY ACCESS WAITLIST
@@ -441,8 +483,8 @@ export default function UserWaitlist() {
               className="mt-7 max-w-[510px] text-base leading-[1.9] text-white/55 sm:text-lg"
             >
               zQuab is bringing spontaneous conversations, real friendships, and
-              creator streams together in one place. Claim your handle and get
-              in before the doors open wide.
+              creator rooms together in one place. Claim your handle and get in
+              before the doors open wide.
             </motion.p>
 
             {/* HIGHLIGHTS */}
@@ -453,7 +495,9 @@ export default function UserWaitlist() {
               className="mt-9 flex flex-col gap-4 sm:flex-row sm:gap-7"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#F46B2C]/20 bg-[#F46B2C]/10 text-[#ff9b6d] shadow-[inset_1px_1px_3px_rgba(255,255,255,0.06)]">
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border border-[#F46B2C]/25 bg-[#261813] text-[#ff9b6d] ${clayInsetBox}`}
+                >
                   <Check size={14} />
                 </span>
                 <span className="text-sm text-white/65">
@@ -462,7 +506,9 @@ export default function UserWaitlist() {
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#2878F0]/25 bg-[#2878F0]/10 text-[#70A9FF] shadow-[inset_1px_1px_3px_rgba(255,255,255,0.06)]">
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border border-[#2878F0]/25 bg-[#152238] text-[#70A9FF] ${clayInsetBox}`}
+                >
                   <Check size={14} />
                 </span>
                 <span className="text-sm text-white/65">
@@ -478,15 +524,32 @@ export default function UserWaitlist() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="mt-8 hidden items-center gap-3 lg:flex"
+              className="mt-8 hidden items-center gap-3.5 lg:flex"
             >
-              <div className="flex -space-x-2">
-                <span className="h-8 w-8 rounded-full border-2 border-[#090a0c] bg-[#29201b]" />
-                <span className="h-8 w-8 rounded-full border-2 border-[#090a0c] bg-[#593523]" />
-                <span className="h-8 w-8 rounded-full border-2 border-[#090a0c] bg-[#2878F0]" />
+              <div className="flex -space-x-2.5">
+                {EARLY_MEMBER_AVATARS.map((avatar) => (
+                  <div
+                    key={avatar.fallback}
+                    className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-[#090a0c] text-[11px] font-bold shadow-[3px_3px_8px_rgba(0,0,0,0.45),inset_1px_1px_2px_rgba(255,255,255,0.16)] ${avatar.bg}`}
+                  >
+                    <img
+                      src={avatar.src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className="relative z-10 h-full w-full object-cover"
+                    />
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center select-none">
+                      {avatar.fallback}
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-white/45">
                 Join the first wave of early members.
               </p>
             </motion.div>
@@ -497,14 +560,14 @@ export default function UserWaitlist() {
             initial={{ opacity: 0, y: 24, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.12 }}
-            className="relative mx-auto w-full max-w-[510px]"
+            className="relative mx-auto w-full min-w-0 max-w-[510px]"
           >
             {/* BLUE + ORANGE AMBIENT GLOW */}
-            <div className="absolute -inset-5 rounded-[2.8rem] bg-gradient-to-br from-[#2878F0]/[0.13] via-transparent to-[#F46B2C]/[0.12] blur-2xl" />
+            <div className="pointer-events-none absolute -inset-5 rounded-[2.8rem] bg-gradient-to-br from-[#2878F0]/[0.13] via-transparent to-[#F46B2C]/[0.12] blur-2xl" />
 
             {/* CLAY PANEL */}
             <div
-              className={`relative overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#151619] p-6 sm:p-9 ${clayShadow}`}
+              className={`relative min-w-0 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#151619] p-6 sm:p-9 ${clayCardShadow}`}
             >
               {/* TOP TAPERED ACCENT */}
               <div className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(to_right,transparent,rgba(40,120,240,0.7)_35%,rgba(244,107,44,0.7)_65%,transparent)]" />
@@ -553,11 +616,11 @@ export default function UserWaitlist() {
                     duration: 0.45,
                     delay: index * 0.09,
                   }}
-                  className="group relative overflow-hidden rounded-[1.7rem] border border-white/[0.075] bg-[#141518] p-7 shadow-[8px_8px_18px_rgba(0,0,0,0.42),-4px_-4px_12px_rgba(255,255,255,0.025),inset_1px_1px_2px_rgba(255,255,255,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:bg-[#191a1d]"
+                  className={`group relative overflow-hidden rounded-[1.7rem] border border-white/[0.08] bg-[#141518] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:bg-[#191a1d] ${clayCardShadow}`}
                 >
                   <div className="mb-8 flex items-center justify-between">
                     <div
-                      className="flex h-12 w-12 items-center justify-center rounded-2xl border shadow-[4px_4px_9px_rgba(0,0,0,0.3),inset_1px_1px_3px_rgba(255,255,255,0.07)] transition-transform duration-300 group-hover:scale-105"
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-105 ${clayInsetBox}`}
                       style={{
                         borderColor: `${accent}44`,
                         backgroundColor: `${accent}18`,
@@ -591,8 +654,6 @@ export default function UserWaitlist() {
             })}
           </div>
         </section>
-
-        
       </div>
     </main>
   );

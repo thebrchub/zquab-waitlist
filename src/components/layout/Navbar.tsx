@@ -13,6 +13,9 @@ const navItems = [
 const CLAY_SHADOW =
   'shadow-[4px_4px_10px_rgba(0,0,0,0.3),-2px_-2px_6px_rgba(255,255,255,0.03),inset_1px_1px_3px_rgba(255,255,255,0.1),inset_-1px_-1px_3px_rgba(0,0,0,0.2)]';
 
+const CLAY_JOINED_SHADOW =
+  'shadow-[4px_4px_10px_rgba(0,0,0,0.35),-2px_-2px_6px_rgba(255,255,255,0.03),inset_1px_1px_3px_rgba(52,211,153,0.22),inset_-2px_-2px_4px_rgba(0,0,0,0.3)]';
+
 export default function Navbar() {
   const location = useLocation();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -20,7 +23,6 @@ export default function Navbar() {
 
   const { user, isLoading } = useAuth();
 
-  // Replace this flag with your real waitlist status from AuthUser / waitlist API
   const hasJoinedWaitlist = Boolean(
     user &&
       (user.on_waitlist ||
@@ -41,7 +43,6 @@ export default function Navbar() {
     );
   };
 
-  // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -59,7 +60,6 @@ export default function Navbar() {
     };
   }, []);
 
-  // Hide navbar while scrolling down
   useEffect(() => {
     let ticking = false;
 
@@ -95,13 +95,13 @@ export default function Navbar() {
     };
   }, []);
 
-  const ctaTarget = !user
-    ? `/login?next=${encodeURIComponent(location.pathname === '/login' ? '/join' : location.pathname)}`
-    : !user.username
-      ? '/onboarding'
-      : '/join';
+  const loginTarget = `/login?next=${encodeURIComponent(
+    location.pathname === '/login' ? '/join' : location.pathname,
+  )}`;
 
-  // Desktop navigation styling
+  const waitlistTarget =
+    user && !user.username ? '/onboarding?next=/join' : '/join';
+
   const navLinkClass = (path: string) =>
     `rounded-full px-5 py-2 text-sm font-bold transition-all duration-200 ${
       isActive(path)
@@ -109,7 +109,6 @@ export default function Navbar() {
         : 'text-white/75 hover:bg-white/5 hover:text-white'
     }`;
 
-  // Mobile navigation styling
   const mobileNavLinkClass = (path: string) =>
     `flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 ${
       isActive(path)
@@ -117,22 +116,10 @@ export default function Navbar() {
         : 'text-white/80 hover:bg-white/5 hover:text-white'
     }`;
 
-  const renderDesktopAction = () => {
+  const renderDesktopActions = () => {
     if (isLoading) {
       return (
-        <div className="h-10 w-28 animate-pulse rounded-full border border-white/[0.08] bg-[#151619]" />
-      );
-    }
-
-    if (!user) {
-      return (
-        <Link
-          to={ctaTarget}
-          className={`group flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#151619] px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:border-white/25 hover:bg-[#1b1c20] active:scale-95 sm:px-5 ${CLAY_SHADOW}`}
-        >
-          <LogIn size={16} className="text-[#F46B2C]" />
-          <span>Log in</span>
-        </Link>
+        <div className="h-10 w-32 animate-pulse rounded-full border border-white/[0.08] bg-[#151619]" />
       );
     }
 
@@ -140,7 +127,7 @@ export default function Navbar() {
       return (
         <Link
           to="/join"
-          className={`group flex items-center gap-2 rounded-full border border-emerald-400/25 bg-[#121a17] px-4 py-2.5 text-sm font-bold text-emerald-300 transition-all duration-200 hover:border-emerald-400/40 hover:bg-[#16221d] active:scale-95 sm:px-5 ${CLAY_SHADOW}`}
+          className={`group flex items-center gap-2 rounded-full border border-emerald-400/30 bg-[#121a17] px-4 py-2.5 text-sm font-bold text-emerald-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400/45 hover:bg-[#16221d] active:translate-y-0 active:scale-95 sm:px-5 ${CLAY_JOINED_SHADOW}`}
         >
           <CheckCircle2 size={16} className="text-emerald-400" />
           <span className="hidden sm:inline">Joined Waitlist</span>
@@ -150,42 +137,41 @@ export default function Navbar() {
     }
 
     return (
-      <Link
-        to={ctaTarget}
-        className="group flex items-center gap-2 rounded-full bg-[#F46B2C] px-4 py-2.5 text-sm font-bold text-white shadow-[4px_4px_8px_rgba(0,0,0,0.25),-2px_-2px_6px_rgba(255,255,255,0.06),inset_2px_2px_4px_rgba(255,255,255,0.25),inset_-2px_-2px_4px_rgba(0,0,0,0.2)] transition-all duration-200 hover:bg-[#e85d20] active:scale-95 sm:px-5"
-      >
-        <span className="hidden sm:inline">Join Waitlist</span>
-        <span className="sm:hidden">Join</span>
-        <ArrowRight
-          size={16}
-          className="transition-transform duration-200 group-hover:translate-x-1"
-        />
-      </Link>
+      <div className="flex items-center gap-2 sm:gap-2.5">
+        {!user && (
+          <Link
+            to={loginTarget}
+            className={`group flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#151619] px-3.5 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:border-white/25 hover:bg-[#1b1c20] active:scale-95 sm:px-4 ${CLAY_SHADOW}`}
+          >
+            <LogIn size={15} className="text-[#F46B2C]" />
+            <span>Log in</span>
+          </Link>
+        )}
+
+        <Link
+          to={waitlistTarget}
+          className="group flex items-center gap-2 rounded-full bg-[#F46B2C] px-4 py-2.5 text-sm font-bold text-white shadow-[4px_4px_8px_rgba(0,0,0,0.25),-2px_-2px_6px_rgba(255,255,255,0.06),inset_2px_2px_4px_rgba(255,255,255,0.25),inset_-2px_-2px_4px_rgba(0,0,0,0.2)] transition-all duration-200 hover:bg-[#e85d20] active:scale-95 sm:px-5"
+        >
+          <span className="hidden sm:inline">Join Waitlist</span>
+          <span className="sm:hidden">Join</span>
+          <ArrowRight
+            size={16}
+            className="transition-transform duration-200 group-hover:translate-x-1"
+          />
+        </Link>
+      </div>
     );
   };
 
-  const renderMobileAction = () => {
+  const renderMobileActions = () => {
     if (isLoading) return null;
-
-    if (!user) {
-      return (
-        <Link
-          to={ctaTarget}
-          onClick={() => setIsMenuOpen(false)}
-          className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#1b1c20] px-3 py-3 text-sm font-bold text-white shadow-[2px_3px_7px_rgba(0,0,0,0.2),inset_1px_1px_3px_rgba(255,255,255,0.1)] transition hover:bg-[#222429] active:scale-[0.98]"
-        >
-          <LogIn size={16} className="text-[#F46B2C]" />
-          <span>Log in</span>
-        </Link>
-      );
-    }
 
     if (hasJoinedWaitlist) {
       return (
         <Link
           to="/join"
           onClick={() => setIsMenuOpen(false)}
-          className="flex items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-[#121a17] px-3 py-3 text-sm font-bold text-emerald-300 shadow-[2px_3px_7px_rgba(0,0,0,0.2),inset_1px_1px_3px_rgba(255,255,255,0.08)] transition hover:bg-[#16221d] active:scale-[0.98]"
+          className={`flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-[#121a17] px-3 py-3 text-sm font-bold text-emerald-300 transition hover:bg-[#16221d] active:scale-[0.98] ${CLAY_JOINED_SHADOW}`}
         >
           <CheckCircle2 size={16} className="text-emerald-400" />
           <span>Joined Waitlist</span>
@@ -194,14 +180,27 @@ export default function Navbar() {
     }
 
     return (
-      <Link
-        to={ctaTarget}
-        onClick={() => setIsMenuOpen(false)}
-        className="flex items-center justify-center gap-2 rounded-xl bg-[#F46B2C] px-3 py-3 text-sm font-bold text-white shadow-[2px_3px_7px_rgba(0,0,0,0.2),inset_1px_1px_3px_rgba(255,255,255,0.2)] transition hover:bg-[#e85d20] active:scale-[0.98]"
-      >
-        <span>Join Waitlist</span>
-        <ArrowRight size={16} />
-      </Link>
+      <div className="flex flex-col gap-2">
+        {!user && (
+          <Link
+            to={loginTarget}
+            onClick={() => setIsMenuOpen(false)}
+            className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#1b1c20] px-3 py-2.5 text-sm font-bold text-white shadow-[2px_3px_7px_rgba(0,0,0,0.2),inset_1px_1px_3px_rgba(255,255,255,0.1)] transition hover:bg-[#222429] active:scale-[0.98]"
+          >
+            <LogIn size={16} className="text-[#F46B2C]" />
+            <span>Log in</span>
+          </Link>
+        )}
+
+        <Link
+          to={waitlistTarget}
+          onClick={() => setIsMenuOpen(false)}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#F46B2C] px-3 py-3 text-sm font-bold text-white shadow-[2px_3px_7px_rgba(0,0,0,0.2),inset_1px_1px_3px_rgba(255,255,255,0.2)] transition hover:bg-[#e85d20] active:scale-[0.98]"
+        >
+          <span>Join Waitlist</span>
+          <ArrowRight size={16} />
+        </Link>
+      </div>
     );
   };
 
@@ -213,7 +212,6 @@ export default function Navbar() {
     >
       <div className="relative mx-auto w-full px-4 md:px-8 lg:px-12 xl:px-16">
         <div className="relative flex h-20 items-center justify-between sm:h-24">
-
           {/* LOGO */}
           <Link
             to="/"
@@ -246,9 +244,7 @@ export default function Navbar() {
                 <Link
                   to={item.path}
                   className={navLinkClass(item.path)}
-                  aria-current={
-                    isActive(item.path) ? 'page' : undefined
-                  }
+                  aria-current={isActive(item.path) ? 'page' : undefined}
                 >
                   {item.label}
                 </Link>
@@ -258,8 +254,7 @@ export default function Navbar() {
 
           {/* RIGHT SIDE ACTIONS */}
           <div className="z-20 flex items-center gap-2 sm:gap-3">
-
-            {renderDesktopAction()}
+            {renderDesktopActions()}
 
             {/* MOBILE / TABLET CLAY MENU */}
             <div
@@ -280,7 +275,6 @@ export default function Navbar() {
                     : 'w-[48px] rounded-full sm:w-[54px]'
                 }`}
               >
-                {/* HAMBURGER BUTTON */}
                 <button
                   type="button"
                   onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -317,7 +311,6 @@ export default function Navbar() {
                   </AnimatePresence>
                 </button>
 
-                {/* EXPANDING MENU */}
                 <AnimatePresence>
                   {isMenuOpen && (
                     <motion.div
@@ -348,7 +341,7 @@ export default function Navbar() {
 
                         <div className="my-1 h-px bg-[var(--border-color)] opacity-60" />
 
-                        {renderMobileAction()}
+                        {renderMobileActions()}
                       </div>
                     </motion.div>
                   )}

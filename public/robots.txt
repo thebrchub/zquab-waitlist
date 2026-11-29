@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /onboarding
+
+Sitemap: https://zquab.com/sitemap.xml
