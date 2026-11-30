@@ -103,7 +103,7 @@ export default function Navbar() {
     user && !user.username ? '/onboarding?next=/join' : '/join';
 
   const navLinkClass = (path: string) =>
-    `rounded-full px-5 py-2 text-sm font-bold transition-all duration-200 ${
+    `rounded-full px-5 py-2 text-sm font-bold whitespace-nowrap transition-all duration-200 ${
       isActive(path)
         ? 'bg-[#F46B2C] text-white shadow-[inset_1px_1px_3px_rgba(255,255,255,0.15),inset_-1px_-1px_3px_rgba(0,0,0,0.15)]'
         : 'text-white/75 hover:bg-white/5 hover:text-white'
@@ -116,10 +116,10 @@ export default function Navbar() {
         : 'text-white/80 hover:bg-white/5 hover:text-white'
     }`;
 
-  const renderDesktopActions = () => {
+  const renderDesktopAndTabletActions = () => {
     if (isLoading) {
       return (
-        <div className="h-10 w-32 animate-pulse rounded-full border border-white/[0.08] bg-[#151619]" />
+        <div className="hidden h-10 w-32 animate-pulse rounded-full border border-white/[0.08] bg-[#151619] sm:block" />
       );
     }
 
@@ -127,43 +127,44 @@ export default function Navbar() {
       return (
         <Link
           to="/join"
-          className={`group flex items-center gap-2 rounded-full border border-emerald-400/30 bg-[#121a17] px-4 py-2.5 text-sm font-bold text-emerald-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400/45 hover:bg-[#16221d] active:translate-y-0 active:scale-95 sm:px-5 ${CLAY_JOINED_SHADOW}`}
+          className={`group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-400/30 bg-[#121a17] px-5 py-2.5 text-sm font-bold text-emerald-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400/45 hover:bg-[#16221d] active:translate-y-0 active:scale-95 sm:flex ${CLAY_JOINED_SHADOW}`}
         >
-          <CheckCircle2 size={16} className="text-emerald-400" />
-          <span className="hidden sm:inline">Joined Waitlist</span>
-          <span className="sm:hidden">Joined</span>
+          <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
+          <span>Joined Waitlist</span>
         </Link>
       );
     }
 
     return (
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
         {!user && (
           <Link
             to={loginTarget}
-            className={`group flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#151619] px-3.5 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:border-white/25 hover:bg-[#1b1c20] active:scale-95 sm:px-4 ${CLAY_SHADOW}`}
+            className={`group flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-[#151619] px-3 py-2 text-xs font-bold text-white transition-all duration-200 hover:border-white/25 hover:bg-[#1b1c20] active:scale-95 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${CLAY_SHADOW}`}
           >
-            <LogIn size={15} className="text-[#F46B2C]" />
+            <LogIn
+              size={14}
+              className="shrink-0 text-[#F46B2C] sm:h-[15px] sm:w-[15px]"
+            />
             <span>Log in</span>
           </Link>
         )}
 
         <Link
           to={waitlistTarget}
-          className="group flex items-center gap-2 rounded-full bg-[#F46B2C] px-4 py-2.5 text-sm font-bold text-white shadow-[4px_4px_8px_rgba(0,0,0,0.25),-2px_-2px_6px_rgba(255,255,255,0.06),inset_2px_2px_4px_rgba(255,255,255,0.25),inset_-2px_-2px_4px_rgba(0,0,0,0.2)] transition-all duration-200 hover:bg-[#e85d20] active:scale-95 sm:px-5"
+          className="group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#F46B2C] px-5 py-2.5 text-sm font-bold text-white shadow-[4px_4px_8px_rgba(0,0,0,0.25),-2px_-2px_6px_rgba(255,255,255,0.06),inset_2px_2px_4px_rgba(255,255,255,0.25),inset_-2px_-2px_4px_rgba(0,0,0,0.2)] transition-all duration-200 hover:bg-[#e85d20] active:scale-95 sm:flex"
         >
-          <span className="hidden sm:inline">Join Waitlist</span>
-          <span className="sm:hidden">Join</span>
+          <span>Join Waitlist</span>
           <ArrowRight
             size={16}
-            className="transition-transform duration-200 group-hover:translate-x-1"
+            className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
           />
         </Link>
       </div>
     );
   };
 
-  const renderMobileActions = () => {
+  const renderMobileMenuActions = () => {
     if (isLoading) return null;
 
     if (hasJoinedWaitlist) {
@@ -210,23 +211,23 @@ export default function Navbar() {
         isVisible ? 'translate-y-0' : '-translate-y-full'
       }`}
     >
-      <div className="relative mx-auto w-full px-4 md:px-8 lg:px-12 xl:px-16">
-        <div className="relative flex h-20 items-center justify-between sm:h-24">
-          {/* LOGO */}
+      <div className="relative mx-auto w-full px-3.5 sm:px-6 md:px-8 lg:px-12 xl:px-16">
+        <div className="relative flex h-20 items-center justify-between gap-2 sm:h-24">
+          {/* LOGO + WORDMARK */}
           <Link
             to="/"
             aria-label="Home"
-            className="group z-10 flex items-center gap-3 py-2"
+            className="group z-10 flex shrink-0 items-center gap-2 py-2 sm:gap-3"
           >
             <img
               src="/logo1.webp"
               width="84"
               height="84"
               alt="zQuab Logo"
-              className="h-10 w-auto object-contain transition-transform group-hover:scale-105 sm:h-14"
+              className="h-9 w-auto object-contain transition-transform group-hover:scale-105 sm:h-14"
             />
 
-            <span className="pr-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <span className="whitespace-nowrap pr-1 text-lg font-bold tracking-tight text-white sm:pr-2 sm:text-2xl">
               zQuab
             </span>
           </Link>
@@ -253,100 +254,90 @@ export default function Navbar() {
           </div>
 
           {/* RIGHT SIDE ACTIONS */}
-          <div className="z-20 flex items-center gap-2 sm:gap-3">
-            {renderDesktopActions()}
+          <div className="z-20 flex shrink-0 items-center gap-2 sm:gap-3">
+            {renderDesktopAndTabletActions()}
 
             {/* MOBILE / TABLET CLAY MENU */}
             <div
               ref={menuRef}
-              className="relative z-20 flex h-[48px] w-[48px] items-center sm:h-[54px] sm:w-[54px] lg:hidden"
+              className="relative z-20 flex h-[42px] w-[42px] shrink-0 items-center sm:h-[54px] sm:w-[54px] lg:hidden"
             >
-              <motion.div
-                layout
-                initial={false}
-                transition={{
-                  type: 'spring',
-                  stiffness: 400,
-                  damping: 30,
-                }}
-                className={`absolute right-0 top-0 z-50 flex flex-col items-center overflow-hidden border border-[var(--border-color)] bg-[var(--card)] ${CLAY_SHADOW} ${
-                  isMenuOpen
-                    ? 'w-56 rounded-[1.5rem]'
-                    : 'w-[48px] rounded-full sm:w-[54px]'
-                }`}
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen((prev) => !prev)}
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMenuOpen}
+                className={`relative z-50 flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card)] text-white/75 transition-colors duration-200 hover:text-white active:scale-95 sm:h-[54px] sm:w-[54px] ${CLAY_SHADOW}`}
               >
-                <button
-                  type="button"
-                  onClick={() => setIsMenuOpen((prev) => !prev)}
-                  aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-                  aria-expanded={isMenuOpen}
-                  className="relative flex h-[48px] w-[48px] shrink-0 items-center justify-center text-white/75 transition-colors hover:text-white sm:h-[54px] sm:w-[54px]"
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={isMenuOpen ? 'close' : 'menu'}
-                      initial={{
-                        opacity: 0,
-                        rotate: -45,
-                        scale: 0.7,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        rotate: 0,
-                        scale: 1,
-                      }}
-                      exit={{
-                        opacity: 0,
-                        rotate: 45,
-                        scale: 0.7,
-                      }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      {isMenuOpen ? (
-                        <X size={21} strokeWidth={2.5} />
-                      ) : (
-                        <Menu size={21} strokeWidth={2.5} />
-                      )}
-                    </motion.span>
-                  </AnimatePresence>
-                </button>
-
-                <AnimatePresence>
-                  {isMenuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex w-full flex-col"
-                    >
-                      <div className="mb-1 flex w-full flex-col gap-1 px-2 pb-3">
-                        <div className="mx-auto mb-1 h-px w-5 bg-[var(--border-color)] opacity-60" />
-
-                        {navItems.map((item) => (
-                          <Link
-                            key={item.path}
-                            to={item.path}
-                            onClick={() => setIsMenuOpen(false)}
-                            className={mobileNavLinkClass(item.path)}
-                            aria-current={
-                              isActive(item.path) ? 'page' : undefined
-                            }
-                          >
-                            <span className="text-sm font-bold">
-                              {item.label}
-                            </span>
-                          </Link>
-                        ))}
-
-                        <div className="my-1 h-px bg-[var(--border-color)] opacity-60" />
-
-                        {renderMobileActions()}
-                      </div>
-                    </motion.div>
-                  )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={isMenuOpen ? 'close' : 'menu'}
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{
+                      duration: 0.16,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {isMenuOpen ? (
+                      <X size={20} strokeWidth={2.5} />
+                    ) : (
+                      <Menu size={20} strokeWidth={2.5} />
+                    )}
+                  </motion.span>
                 </AnimatePresence>
-              </motion.div>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: {
+                        duration: 0.22,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.95,
+                      y: -6,
+                      transition: {
+                        duration: 0.18,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    }}
+                    style={{ transformOrigin: 'top right' }}
+                    className={`absolute right-0 top-[50px] z-50 w-56 overflow-hidden rounded-[1.5rem] border border-[var(--border-color)] bg-[var(--card)] p-2 sm:top-[62px] ${CLAY_SHADOW}`}
+                  >
+                    <div className="flex w-full flex-col gap-1">
+                      {navItems.map((item) => (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={() => setIsMenuOpen(false)}
+                          className={mobileNavLinkClass(item.path)}
+                          aria-current={
+                            isActive(item.path) ? 'page' : undefined
+                          }
+                        >
+                          <span className="whitespace-nowrap text-sm font-bold">
+                            {item.label}
+                          </span>
+                        </Link>
+                      ))}
+
+                      <div className="my-1 h-px bg-[var(--border-color)] opacity-60" />
+
+                      {renderMobileMenuActions()}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
