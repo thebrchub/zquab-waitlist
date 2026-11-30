@@ -8,29 +8,29 @@ export interface FAQItem {
 
 const DEFAULT_FAQS: FAQItem[] = [
   {
-    question: 'What is zQuab?',
+    question: 'Is zQuab only for creators, or can anyone join?',
     answer:
-      'zQuab is a real-time social platform bringing together live presence rooms, creator-led stages, tight-knit community circles, and spontaneous 1-on-1 conversations in one place.',
-  },
-  {
-    question: 'Is zQuab live right now?',
-    answer:
-      'zQuab is currently in pre-launch development. You can reserve your permanent @username now and join either the early-access member waitlist or the founding creator programme to be notified by email as soon as we go live.',
+      'Anyone can join. zQuab is built for everyday people as well as creators—bringing together live rooms, discovery, tight-knit community circles, and spontaneous conversations in one place.',
   },
   {
     question: 'What is the difference between the User Waitlist and Creator Waitlist?',
     answer:
-      'The User Waitlist reserves your handle and early access to join rooms, follow creators, and start spontaneous chats at launch. The Founding Creator Programme is for creators who want early access to creator tools and a verified badge by linking at least two existing social profiles.',
+      'Use the User Waitlist (/join) to reserve your handle and get early access as a member. Use the Creator Waitlist (/creators) only if you already have an established audience across two or more social platforms and want to apply for Founding Creator verification and creator monetization tools.',
+  },
+  {
+    question: 'Is zQuab live right now?',
+    answer:
+      'zQuab is currently in pre-launch development. Signing in does not automatically add you to the waitlist—you pick your permanent @username first and then explicitly choose to join the waitlist or creator programme to be notified by email when we launch.',
   },
   {
     question: 'Why do I need to sign in and pick a @username before joining the waitlist?',
     answer:
-      'Signing in with Google and claiming your permanent @username locks in your handle ahead of launch and links your waitlist spot or creator verification status directly to your account.',
+      'Signing in with Google and claiming your permanent @username locks in your handle ahead of launch and ties your explicit waitlist opt-in or creator application directly to your account.',
   },
   {
     question: 'How does zQuab approach privacy and safety?',
     answer:
-      'zQuab is built for adults (18+) with real-time, low-clutter rooms, creator identity verification to prevent impersonation, and clear reporting and blocking controls.',
+      'zQuab is built for adults (18+) with real-time rooms, creator identity verification to prevent impersonation, and clear reporting and blocking controls.',
   },
 ];
 
@@ -50,12 +50,11 @@ export default function PrelaunchFAQ({
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   useEffect(() => {
-    const scriptId = schemaId;
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    let script = document.getElementById(schemaId) as HTMLScriptElement | null;
 
     if (!script) {
       script = document.createElement('script');
-      script.id = scriptId;
+      script.id = schemaId;
       script.type = 'application/ld+json';
       document.head.appendChild(script);
     }
@@ -74,7 +73,7 @@ export default function PrelaunchFAQ({
     });
 
     return () => {
-      const existing = document.getElementById(scriptId);
+      const existing = document.getElementById(schemaId);
       if (existing) existing.remove();
     };
   }, [items, schemaId]);

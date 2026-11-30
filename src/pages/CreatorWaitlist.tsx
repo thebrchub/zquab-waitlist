@@ -6,13 +6,16 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Coins,
   Copy,
   Globe2,
+  HeartHandshake,
   Info,
   Loader2,
   LogIn,
   Mic2,
   ShieldCheck,
+  TrendingUp,
   UserCheck,
   Users,
   Zap,
@@ -164,6 +167,33 @@ const benefits = [
     title: 'Build with us',
     description:
       'Your feedback matters. Help shape the creator experience and influence what comes next.',
+    accent: 'orange',
+  },
+];
+
+const earningPillars = [
+  {
+    icon: Coins,
+    number: '01',
+    title: 'Higher earning upside',
+    description:
+      'Built to give creators stronger earning chances than traditional streaming platforms that take heavy cuts along the way.',
+    accent: 'orange',
+  },
+  {
+    icon: HeartHandshake,
+    number: '02',
+    title: 'Direct audience support',
+    description:
+      'Turn live rooms and inner circles into genuine community backing rather than relying solely on unpredictable ad views.',
+    accent: 'blue',
+  },
+  {
+    icon: TrendingUp,
+    number: '03',
+    title: 'Early creator advantage',
+    description:
+      'Founding creators get first-wave visibility and early access to monetization rollouts as the platform expands.',
     accent: 'orange',
   },
 ];
@@ -872,7 +902,7 @@ export default function CreatorWaitlist() {
           </motion.div>
         </section>
 
-        {/* BENEFITS */}
+        {/* BENEFITS (UNCHANGED) */}
         <section className="mt-24 border-t border-white/[0.08] py-16 sm:mt-32 sm:py-20">
           <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
@@ -944,6 +974,97 @@ export default function CreatorWaitlist() {
                 </motion.article>
               );
             })}
+          </div>
+        </section>
+
+        {/* MONETARY & EARNING CHANCES FOR CREATORS */}
+        <section className="border-t border-white/[0.08] py-16 sm:py-20">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#F46B2C]">
+                CREATOR EARNINGS &amp; MONETIZATION
+              </p>
+
+              <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-[-0.045em] text-white sm:text-4xl">
+                Better earning chances
+                <span className="text-white/45"> than legacy streaming.</span>
+              </h2>
+            </div>
+
+            <p className="max-w-sm text-sm leading-7 text-white/45">
+              We&apos;re designing creator monetization around fairer rewards
+              and stronger upside—so showing up live feels worth your time.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {earningPillars.map((pillar, index) => {
+              const Icon = pillar.icon;
+              const isBlue = pillar.accent === 'blue';
+              const accent = isBlue ? BLUE : ORANGE;
+
+              return (
+                <motion.article
+                  key={pillar.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: index * 0.09,
+                  }}
+                  className={`group relative overflow-hidden rounded-[1.7rem] border border-white/[0.08] bg-[#141518] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:bg-[#191a1d] ${clayCardShadow}`}
+                >
+                  <div className="mb-8 flex items-center justify-between">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-105 ${clayInsetBox}`}
+                      style={{
+                        borderColor: `${accent}44`,
+                        backgroundColor: `${accent}18`,
+                        color: isBlue ? '#70A9FF' : '#ff9b6d',
+                      }}
+                    >
+                      <Icon size={21} strokeWidth={1.8} />
+                    </div>
+
+                    <span className="text-xs font-medium tracking-[0.12em] text-white/25">
+                      {pillar.number}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-semibold tracking-tight text-white">
+                    {pillar.title}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-7 text-white/45">
+                    {pillar.description}
+                  </p>
+
+                  <div
+                    className="absolute bottom-0 left-7 right-7 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background: `linear-gradient(to right, transparent, ${accent}80, transparent)`,
+                    }}
+                  />
+                </motion.article>
+              );
+            })}
+          </div>
+
+          <div
+            className={`mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#151619] px-5 py-4 text-xs leading-6 text-white/55 sm:flex-row sm:items-center sm:px-6 sm:text-sm ${clayInsetBox}`}
+          >
+            <span>
+              Exact monetization programs and payout mechanics are rolling out
+              with launch—early founding creators get first-wave access when
+              they go live.
+            </span>
+            <a
+              href="#creator-form"
+              className="shrink-0 font-semibold text-[#ff9b6d] hover:text-[#F46B2C]"
+            >
+              Apply for early access →
+            </a>
           </div>
         </section>
 

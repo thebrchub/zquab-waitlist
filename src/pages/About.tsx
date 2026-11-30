@@ -1,4 +1,4 @@
-import type { ElementType } from 'react';
+import { type ElementType, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Globe2,
   Sparkles,
   Hammer,
+  Volume2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/ui/SEO.tsx';
@@ -109,11 +110,43 @@ function ClayIcon({
 }
 
 export default function About() {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  useEffect(() => {
+    const audio = new Audio('/zquab-aud.mp3');
+    audio.preload = 'metadata';
+
+    const handleEnded = () => setIsPlayingAudio(false);
+    const handleError = () => setIsPlayingAudio(false);
+
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
+    audioRef.current = audio;
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+    };
+  }, []);
+
+  const handlePlayPronunciation = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.currentTime = 0;
+    setIsPlayingAudio(true);
+    audio.play().catch(() => {
+      setIsPlayingAudio(false);
+    });
+  };
+
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#090a0c] text-white selection:bg-[#2878F0]/30">
       <SEO
         title="About zQuab | A New Social Experience"
-        description="Discover the vision behind zQuab — a social ecosystem built around people, discovery and meaningful connections."
+        description="Discover the vision behind zQuab (pronounced zee-quab) — a social ecosystem built around people, discovery and meaningful connections."
         path="/about"
       />
 
@@ -137,11 +170,10 @@ export default function About() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#2878F0]/30 bg-[#131d2e] px-4 py-2 shadow-[4px_4px_10px_rgba(0,0,0,0.35),inset_1px_1px_2px_rgba(255,255,255,0.07)]"
+              className="mb-8 inline-flex max-w-full items-center gap-2 rounded-full border border-[#2878F0]/30 bg-[#131d2e] px-4 py-2 shadow-[4px_4px_10px_rgba(0,0,0,0.35),inset_1px_1px_2px_rgba(255,255,255,0.07)]"
             >
-              
-              <span className="text-[11px] font-semibold tracking-[0.13em] text-[#91BBFF] sm:text-xs">
-                MORE THAN JUST ANOTHER SOCIAL PLATFORM
+              <span className="whitespace-nowrap text-[11px] font-semibold tracking-[0.13em] text-[#91BBFF] sm:text-xs">
+                A NEW KIND OF SOCIAL
               </span>
             </motion.div>
 
@@ -158,22 +190,63 @@ export default function About() {
               <span className="text-[#F46B2C]">haven&apos;t met.</span>
             </motion.h1>
 
+            {/* PRONUNCIATION PILL */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.14 }}
+              className="mt-7 flex flex-wrap items-center gap-2.5"
+            >
+              <button
+                type="button"
+                onClick={handlePlayPronunciation}
+                aria-label="Listen to how zQuab is pronounced: zee-quab · /ˈziː.kwɒb/"
+                className={`group inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#151619] px-4 py-2 text-xs text-white/75 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2878F0]/45 hover:bg-[#1a1d24] hover:text-white active:translate-y-0 active:scale-[0.98] sm:text-sm ${clayInsetBox}`}
+              >
+                <span className="whitespace-nowrap font-semibold text-white">
+                  zQuab
+                </span>
+                <span className="text-white/30">·</span>
+                <span className="whitespace-nowrap text-white/55">
+                  pronounced{' '}
+                  <strong className="font-semibold text-[#91BBFF]">
+                    &ldquo;zee-quab&rdquo;
+                  </strong>
+                </span>
+                <span
+                  className={`ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    isPlayingAudio
+                      ? 'border-[#F46B2C]/50 bg-[#F46B2C]/20 text-[#ff9b6d]'
+                      : 'border-[#2878F0]/35 bg-[#17253d] text-[#70A9FF] group-hover:border-[#2878F0]/60 group-hover:text-white'
+                  }`}
+                >
+                  <Volume2
+                    size={14}
+                    className={isPlayingAudio ? 'animate-pulse' : ''}
+                  />
+                </span>
+              </button>
+            </motion.div>
+
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.18 }}
-              className="mt-8 max-w-[610px] text-base leading-[1.9] text-white/55 sm:text-lg"
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="mt-6 max-w-[610px] text-base leading-[1.9] text-white/55 sm:text-lg"
             >
-              We created zQuab with a simple thought: social spaces can be
-              more than endless scrolling. They can be places to discover,
-              interact, share live moments and meet people beyond your
-              everyday circle.
+              We created zQuab (pronounced{' '}
+              <span className="font-medium text-white/80">
+                zee-quab · /ˈziː.kwɒb/
+              </span>
+              ) with a simple thought: social spaces can be more than endless
+              scrolling. They can be places to discover, interact, share live
+              moments and meet people beyond your everyday circle.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.25 }}
+              transition={{ duration: 0.55, delay: 0.26 }}
               className="mt-9 flex flex-wrap items-center gap-4"
             >
               <Link
